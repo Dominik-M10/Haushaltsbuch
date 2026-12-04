@@ -43,15 +43,16 @@ export function symbol(name) {
 }
 
 /**
- * Kopf für Unterseiten: Button zurück zur Startseite, darunter der Titel.
- * weitereLinks: optionale zusätzliche Rücksprünge, zum Beispiel [{ href: '#/meilenstand', text: 'Meilenstand' }]
+ * Kopf für Unterseiten: ein Weg zurück, darunter der Titel.
+ * Genau ein Rücksprung, und zwar auf die Seite eine Ebene höher. Zwei Pfeile nebeneinander
+ * ließen offen, wohin es zurückgeht, und waren auffälliger als die Überschrift darunter.
+ * zurueck: Ziel eine Ebene höher, zum Beispiel { href: '#/meilenstand', text: 'Meilenstand' }
  */
-export function seitenKopf(titel, { weitereLinks = [], untertitel = null } = {}) {
+export function seitenKopf(titel, { zurueck = { href: '#/', text: 'Startseite' }, untertitel = null } = {}) {
   return h('header', { class: 'kopf-unterseite' },
-    h('nav', { class: 'kopf-links', 'aria-label': 'Zurück' },
-      h('a', { class: 'knopf zurueck', href: '#/' }, symbol('zurueck'), 'Startseite'),
-      weitereLinks.map((l) => h('a', { class: 'knopf zurueck', href: l.href }, symbol('zurueck'), l.text)),
-    ),
+    // Der sichtbare Text nennt nur das Ziel, vorgelesen wird der ganze Satz
+    h('a', { class: 'zurueck', href: zurueck.href, 'aria-label': `Zurück zu ${zurueck.text}` },
+      symbol('zurueck'), zurueck.text),
     h('div', { class: 'kopf-titelzeile' },
       h('h1', {}, titel),
       untertitel ? h('p', { class: 'leise' }, untertitel) : null,

@@ -423,18 +423,30 @@ input, select, textarea, button {
   margin-bottom: 20px;
 }
 
-.kopf-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
 .kopf-titelzeile p { margin: 2px 0 0; }
 
+/* Ein Weg zurück, schlicht statt als Knopf: die Überschrift soll die Kopfzeile bestimmen.
+   Das Polster und der ausgleichende negative Rand geben eine bequem große Fläche zum Antippen
+   (44 px hoch), ohne dass der Text dadurch eingerückt wirkt. */
 .zurueck {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
   justify-self: start;
-  padding-left: 10px;
+  padding: 10px 12px 10px 0;
+  margin: -10px 0 -10px -6px;
+  color: var(--akzent);
+  font-weight: 600;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
 }
+
+.zurueck .symbol {
+  width: 20px;
+  height: 20px;
+}
+
+.zurueck:active { opacity: 0.6; }
 
 .kopf-aktionen {
   display: flex;

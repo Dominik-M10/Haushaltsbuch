@@ -66,6 +66,17 @@ als Text in der Legende.
 Die Schrift Figtree liegt als Datei in `fonts/` (SIL Open Font License), es wird nichts von Google geladen.
 Das App Symbol (`icons/`) hat dieselben Farben.
 
+### Kopf der Unterseiten
+
+Jede Unterseite hat genau einen Weg zurück, und zwar auf die Ebene darüber: vom Haushaltsbuch und vom
+Meilenstand zur Startseite, von einer Programmseite zum Meilenstand. Er steht als schlichter Text mit Pfeil
+da, nicht als gerahmter Knopf, damit die Überschrift die Kopfzeile bestimmt. Der sichtbare Text nennt nur das
+Ziel, vorgelesen wird „Zurück zu …“. Die Fläche zum Antippen ist 44 Pixel hoch, der Pfeil steht bündig unter
+dem ersten Buchstaben der Überschrift.
+
+Vorher standen auf der Programmseite zwei gerahmte Knöpfe nebeneinander („Startseite“ und „Meilenstand“),
+beide mit Pfeil nach links. Das ließ offen, wohin es zurückgeht, und war auffälliger als der Titel darunter.
+
 ### Himmel nach Tageszeit
 
 Die Karte oben auf der Startseite färbt sich nach dem echten Sonnenstand: nachts tiefdunkel, bei Dämmerung

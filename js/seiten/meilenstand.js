@@ -639,7 +639,7 @@ function programmFormular({ programm, speichern, abbrechen, loeschen }) {
 function programmSeite(container, kontext, id) {
   const inhalt = h('div', {}, h('p', { class: 'laden' }, 'Wird geladen …'));
   container.append(inhalt);
-  const zurueckZumMeilenstand = { weitereLinks: [{ href: '#/meilenstand', text: 'Meilenstand' }] };
+  const zurueckZumMeilenstand = { zurueck: { href: '#/meilenstand', text: 'Meilenstand' } };
 
   ladeUndZeige(inhalt, kontext, (daten, laden) => {
     const p = daten.programme.find((x) => x.id === id);
