@@ -218,19 +218,22 @@ wenn man von Hand neu lud. Jetzt holt sie sich die App selbst (`js/fassung.js`).
    genügt deshalb, und im Code muss keine Versionsnummer gepflegt werden.
 2. Gefragt wird mit `HEAD`. Das holt nur die Kopfzeilen, nicht die Datei, und läuft am Service Worker vorbei,
    der nur `GET` behandelt. Die Antwort kommt also immer frisch vom Server.
-3. Nachgesehen wird, wenn die App wieder sichtbar wird, höchstens alle zehn Sekunden. Während der Nutzung
+3. Das Kennzeichen `W/` für „schwach“ fällt beim Vergleich weg. GitHub Pages schickt dieselbe Kennung je nach
+   Komprimierung als `W/"6b1d9b09-642"` oder als `"6b1d9b09-642"`, dem Browser das eine und `curl` das andere.
+   Ohne diesen Schritt wäre allein ein Wechsel der Komprimierung schon eine neue Fassung.
+4. Nachgesehen wird, wenn die App wieder sichtbar wird, höchstens alle zehn Sekunden. Während der Nutzung
    wird nicht gefragt.
-4. Neu geladen wird nur, wenn nichts angefangen ist. Ob jemand etwas eingetragen hat, verrät der Vergleich jedes
+5. Neu geladen wird nur, wenn nichts angefangen ist. Ob jemand etwas eingetragen hat, verrät der Vergleich jedes
    Feldes mit seinem Ausgangswert (`defaultValue`, `defaultChecked`, `defaultSelected`), den der Browser mitführt.
    Ein Feld mit Fokus zählt ebenfalls als angefangen. Das passt zu „Ohne Verbindung“ Punkt 4: eine begonnene
    Eingabe geht nie durch ein Neuladen verloren.
-5. Ist die App gesperrt, wird gewartet, bis sie offen ist. Ein Neuladen würde sonst die laufende Abfrage von
+6. Ist die App gesperrt, wird gewartet, bis sie offen ist. Ein Neuladen würde sonst die laufende Abfrage von
    Face ID abbrechen. Fällt die Sperre, wird die vorgemerkte Fassung geholt.
-6. Eine Endlosschleife ist nicht möglich: nach dem Neuladen wird die Kennung vom Server wieder zur laufenden.
+7. Eine Endlosschleife ist nicht möglich: nach dem Neuladen wird die Kennung vom Server wieder zur laufenden.
    Nimmt der Browser die Dateien doch aus seinem eigenen Zwischenspeicher, bleibt es deshalb bei diesem einen
    Neuladen, und die neue Fassung kommt beim nächsten echten Start.
-7. Die erste Abfrage läuft erst, wenn die Seite steht (`load`), damit sie den Start nicht aufhält.
-8. Ohne Verbindung läuft die Abfrage ins Leere und wird beim nächsten Sichtbarwerden wiederholt.
+8. Die erste Abfrage läuft erst, wenn die Seite steht (`load`), damit sie den Start nicht aufhält.
+9. Ohne Verbindung läuft die Abfrage ins Leere und wird beim nächsten Sichtbarwerden wiederholt.
 
 ## Ohne Verbindung
 

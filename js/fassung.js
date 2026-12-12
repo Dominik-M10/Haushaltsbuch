@@ -35,12 +35,17 @@ let laeuft = false;   // eine Abfrage ist unterwegs
 /**
  * Die Kennung der Fassung auf dem Server, oder null wenn sie sich nicht feststellen lässt
  * (keine Verbindung, oder ein Server der keine Kennung mitschickt).
+ *
+ * Das Kennzeichen W/ für „schwach“ fällt weg: GitHub Pages schickt dieselbe Kennung je nach
+ * Komprimierung als W/"abc-1" oder als "abc-1". Ohne das wäre allein ein Wechsel der
+ * Komprimierung schon eine neue Fassung, und die App lüde ohne Anlass neu.
  */
 async function kennungVomServer() {
   try {
     const antwort = await fetch(STARTDATEI, { method: 'HEAD', cache: 'no-store' });
     if (!antwort.ok) return null;
-    return antwort.headers.get('etag') ?? antwort.headers.get('last-modified');
+    const kennung = antwort.headers.get('etag') ?? antwort.headers.get('last-modified');
+    return kennung ? kennung.replace(/^W\//, '') : null;
   } catch {
     return null; // ohne Verbindung beim nächsten Mal wieder
   }
