@@ -207,10 +207,36 @@ Daten werden im Hintergrund geholt und ersetzen ihn. Vorher wartete jede Seite a
 6. Eine Änderung auf einem anderen Gerät kennt die App nicht. Dann steht beim Öffnen kurz der eigene letzte Stand
    da und wird ersetzt, sobald die frischen Daten eintreffen.
 
+## Neue Fassungen
+
+Die App ist eine einzige Seite: wer darin herumtippt, lädt nichts nach. Eine neue Fassung kam deshalb erst an,
+wenn man von Hand neu lud. Jetzt holt sie sich die App selbst (`js/fassung.js`).
+
+1. Erkannt wird eine neue Fassung an der Kennung der Startdatei. GitHub Pages gibt beim Hochladen allen Dateien
+   eine neue Kennung (ETag), auch den unveränderten: nachgeprüft an `index.html`, `js/app.js` und der seit Wochen
+   unveränderten Schriftdatei, alle drei trugen den Stempel des letzten Hochladens. Ein Blick auf die Startdatei
+   genügt deshalb, und im Code muss keine Versionsnummer gepflegt werden.
+2. Gefragt wird mit `HEAD`. Das holt nur die Kopfzeilen, nicht die Datei, und läuft am Service Worker vorbei,
+   der nur `GET` behandelt. Die Antwort kommt also immer frisch vom Server.
+3. Nachgesehen wird, wenn die App wieder sichtbar wird, höchstens alle zehn Sekunden. Während der Nutzung
+   wird nicht gefragt.
+4. Neu geladen wird nur, wenn nichts angefangen ist. Ob jemand etwas eingetragen hat, verrät der Vergleich jedes
+   Feldes mit seinem Ausgangswert (`defaultValue`, `defaultChecked`, `defaultSelected`), den der Browser mitführt.
+   Ein Feld mit Fokus zählt ebenfalls als angefangen. Das passt zu „Ohne Verbindung“ Punkt 4: eine begonnene
+   Eingabe geht nie durch ein Neuladen verloren.
+5. Ist die App gesperrt, wird gewartet, bis sie offen ist. Ein Neuladen würde sonst die laufende Abfrage von
+   Face ID abbrechen. Fällt die Sperre, wird die vorgemerkte Fassung geholt.
+6. Eine Endlosschleife ist nicht möglich: nach dem Neuladen wird die Kennung vom Server wieder zur laufenden.
+   Nimmt der Browser die Dateien doch aus seinem eigenen Zwischenspeicher, bleibt es deshalb bei diesem einen
+   Neuladen, und die neue Fassung kommt beim nächsten echten Start.
+7. Die erste Abfrage läuft erst, wenn die Seite steht (`load`), damit sie den Start nicht aufhält.
+8. Ohne Verbindung läuft die Abfrage ins Leere und wird beim nächsten Sichtbarwerden wiederholt.
+
 ## Ohne Verbindung
 
 1. Die App legt ihre Dateien über einen Service Worker (`sw.js`) auf dem Gerät ab. Jede Datei kommt zuerst
-   aus dem Netz, ohne Verbindung aus dem Speicher. Neue Versionen kommen dadurch sofort an.
+   aus dem Netz, ohne Verbindung aus dem Speicher. Beim Neuladen ist dadurch immer die neueste Fassung da;
+   dass sie auch ohne Neuladen ankommt, regelt der Abschnitt „Neue Fassungen“.
 2. Die zuletzt geladenen Daten merkt sich die App je Benutzer im Browser (`js/zwischenspeicher.js`). Ohne Verbindung
    zeigt sie diesen Stand mit einem Hinweis samt Uhrzeit. Ändern geht erst wieder mit Verbindung.
 3. Weiß das Gerät, dass es offline ist (zum Beispiel im Flugmodus), nimmt die App sofort den gespeicherten Stand.
@@ -306,6 +332,7 @@ Danach im Browser `http://localhost:8080` öffnen.
 | `js/export.js` | CSV Export (Semikolon, Komma bei Beträgen, UTF-8) |
 | `js/zwischenspeicher.js` | Zuletzt geladene Daten für die Nutzung ohne Verbindung |
 | `sw.js` | Service Worker, hält die Dateien der App auf dem Gerät |
+| `js/fassung.js` | Holt eine neue Fassung der App, sobald sie auf dem Server liegt |
 | `js/animation.js` | Setzt die Klassen für Bewegung (Seitenwechsel, Reiter, Scrollen) |
 | `js/sperre.js` | App Sperre mit Face ID, Touch ID oder Gerätecode |
 | `vendor/supabase.js` | Lokale Kopie von supabase-js 2.119.1 (MIT Lizenz) |

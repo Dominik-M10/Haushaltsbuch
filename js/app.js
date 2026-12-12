@@ -13,6 +13,7 @@ import { ZEITZONE } from './format.js';
 import { setzeBenutzer, neueAnsicht, allesLoeschen } from './zwischenspeicher.js';
 import { sperreEinrichten, sperreBeimOeffnen, sperreAufheben } from './sperre.js';
 import { seitenwechsel, animationenEinrichten } from './animation.js';
+import { fassungVerfolgen } from './fassung.js';
 
 // Seiten, die nach dem Login erreichbar sind: die Startseite und alle Bereiche aus bereiche.js
 const seiten = {
@@ -192,3 +193,8 @@ if ('serviceWorker' in navigator) {
   if (document.readyState === 'complete') dateienMerken();
   else window.addEventListener('load', dateienMerken);
 }
+
+// ---------------------------------------------------------------------
+// Neue Fassungen der App holen (siehe fassung.js)
+// ---------------------------------------------------------------------
+fassungVerfolgen();
