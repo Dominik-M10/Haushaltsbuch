@@ -144,27 +144,41 @@ const zeitFormat = new Intl.DateTimeFormat('de-DE', {
   timeZone: ZEITZONE, day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit',
 });
 let gespeicherterStand = null;
+let aktualisiertUm = 0; // wann zuletzt auf "Jetzt aktualisieren" gedrückt wurde
+
+// Kommt nach einem Versuch wieder ein gespeicherter Stand, hat der Server nicht geantwortet.
+// Danach zählt der Versuch nicht mehr, sonst stünde die Meldung auch beim nächsten Seitenwechsel da.
+const VERSUCH_GILT_MS = 15_000;
 
 function hinweisZeigen() {
   if (!gespeicherterStand) {
     hinweis.replaceChildren();
     return;
   }
+  const stand = `${zeitFormat.format(gespeicherterStand)} Uhr`;
   if (!navigator.onLine) {
     hinweis.replaceChildren(h('div', { class: 'verbindung-hinweis' }, h('p', {},
       h('strong', {}, 'Keine Verbindung.'),
-      ` Du siehst den Stand vom ${zeitFormat.format(gespeicherterStand)} Uhr. Ändern geht erst wieder mit Verbindung.`)));
+      ` Du siehst den Stand vom ${stand}. Ändern geht erst wieder mit Verbindung.`)));
     return;
   }
-  // Verbindung wieder da: nicht selbst neu laden, damit ein angefangenes Formular nicht verloren geht
-  const knopf = h('button', { class: 'knopf', type: 'button' }, 'Aktualisieren');
+
+  // Das Gerät hängt in einem Netz. Ob der Server antwortet, sagt das nicht: ein pausiertes oder
+  // gestörtes Projekt sieht von hier genauso aus. Deshalb wird hier nichts über die Verbindung
+  // behauptet, nur was sicher stimmt, nämlich wie alt der gezeigte Stand ist.
+  // Nicht selbst neu laden, damit ein angefangenes Formular nicht verloren geht.
+  const gescheitert = Date.now() - aktualisiertUm < VERSUCH_GILT_MS;
+  const knopf = h('button', { class: 'knopf', type: 'button' }, 'Jetzt aktualisieren');
   knopf.addEventListener('click', async () => {
     knopf.disabled = true;
+    aktualisiertUm = Date.now();
     await db.auth.getSession(); // erneuert die Anmeldung, falls sie ohne Verbindung abgelaufen ist
     if (sitzung) anzeigen();
   });
   hinweis.replaceChildren(h('div', { class: 'verbindung-hinweis' },
-    h('p', {}, `Die Verbindung ist wieder da. Du siehst noch den Stand vom ${zeitFormat.format(gespeicherterStand)} Uhr.`),
+    gescheitert
+      ? h('p', {}, h('strong', {}, 'Der Server antwortet nicht.'), ` Du siehst weiter den Stand vom ${stand}.`)
+      : h('p', {}, h('strong', {}, 'Nicht aktuell.'), ` Du siehst den Stand vom ${stand}.`),
     knopf));
 }
 

@@ -1,6 +1,7 @@
 // Login mit Mailadresse und Passwort. Eine Registrierung gibt es in der App bewusst nicht.
 import { db } from '../supabase.js';
 import { h } from '../ui.js';
+import { verbindungstext } from '../fehler.js';
 
 function fehlertext(fehler) {
   const code = fehler?.code ?? '';
@@ -21,8 +22,10 @@ function fehlertext(fehler) {
   if (code === 'over_request_rate_limit' || fehler?.status === 429) {
     return 'Zu viele Versuche. Bitte kurz warten und es dann erneut versuchen.';
   }
-  if (fehler?.name === 'AuthRetryableFetchError' || fehler?.status === 0 || !navigator.onLine) {
-    return 'Keine Verbindung zum Server. Bitte die Internetverbindung prüfen.';
+  // Auch ein pausiertes oder überlastetes Projekt landet hier: Supabase meldet dann einen
+  // AuthRetryableFetchError oder einen Serverfehler. Das ist kein Problem der Internetverbindung.
+  if (fehler?.name === 'AuthRetryableFetchError' || fehler?.status === 0 || fehler?.status >= 500 || !navigator.onLine) {
+    return verbindungstext();
   }
   return 'Die Anmeldung hat nicht geklappt. Bitte erneut versuchen.';
 }

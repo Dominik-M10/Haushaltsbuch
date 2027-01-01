@@ -1,6 +1,6 @@
 // Bearbeitbare Liste in einer Karte: Einträge anzeigen, antippen zum Bearbeiten, neue hinzufügen, löschen.
 // Die Liste kennt die Datenbank nicht. Speichern und Löschen übergibt die Seite als Funktionen.
-import { h } from './ui.js';
+import { h, symbol } from './ui.js';
 import { feld } from './eingabe.js';
 import { fehlertext } from './fehler.js';
 
@@ -48,6 +48,9 @@ export function bearbeitbareListe(o) {
       ),
       h('span', { class: 'zeile-wert' }, z.wert),
       h('span', { class: 'unsichtbar' }, ', bearbeiten'),
+      // Zeigt, dass die Zeile sich antippen lässt. Am Handy gibt es weder Mauszeiger noch Hover,
+      // ohne den Pfeil sieht man der Zeile nicht an, dass sie zum Bearbeiten führt.
+      h('span', { class: 'zeile-pfeil' }, symbol('weiter')),
       z.unten ?? null,
     );
     knopf.addEventListener('click', () => {

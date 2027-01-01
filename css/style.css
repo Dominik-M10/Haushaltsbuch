@@ -776,7 +776,8 @@ body.gesperrt > :not(.sperre) { display: none !important; }
 
 .zeile {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  /* Text, Wert, Pfeil. Der Pfeil sitzt dicht am Wert, darum für ihn ein eigener, kleinerer Abstand. */
+  grid-template-columns: minmax(0, 1fr) auto auto;
   align-items: center;
   column-gap: 12px;
   row-gap: 8px;
@@ -818,6 +819,19 @@ body.gesperrt > :not(.sperre) { display: none !important; }
 }
 
 a.zeile { text-decoration: none; }
+
+/* Zeigt, dass die Zeile weiterführt: zum Bearbeiten oder auf die Seite des Programms.
+   Am Handy ist er der einzige Hinweis darauf, dort gibt es weder Mauszeiger noch Hover. */
+.zeile-pfeil {
+  display: inline-flex;
+  margin-left: -4px;
+  color: var(--text-leise);
+}
+
+.zeile-pfeil .symbol {
+  width: 20px;
+  height: 20px;
+}
 
 .zeile > .fortschritt,
 .zeile > .zeile-unten,

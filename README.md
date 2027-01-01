@@ -245,10 +245,16 @@ wenn man von Hand neu lud. Jetzt holt sie sich die App selbst (`js/fassung.js`).
 3. Weiß das Gerät, dass es offline ist (zum Beispiel im Flugmodus), nimmt die App sofort den gespeicherten Stand.
    Das klappt auch, wenn die Anmeldung inzwischen abgelaufen ist, solange sie noch auf dem Gerät liegt.
    Bei schwachem Netz, das das Gerät für eine Verbindung hält, wartet die App, bis die Anfragen scheitern.
-4. Kommt die Verbindung zurück, lädt die App nicht von selbst neu, damit ein angefangenes Formular nicht verloren geht.
-   Der Hinweis bietet dann „Aktualisieren“ an.
-5. Gespeichert sind nur Bereiche, die mit Verbindung schon einmal geöffnet wurden.
-6. Beim Abmelden löscht die App die gespeicherten Daten auf dem Gerät.
+4. Ein Server, der nicht antwortet, zählt genauso: Antwortet er mit einem Serverfehler (5xx), zum Beispiel weil
+   das Supabase Projekt pausiert wurde, behandelt `js/supabase.js` das wie eine fehlende Verbindung. Dadurch zeigt
+   die App den gespeicherten Stand statt einer Fehlermeldung.
+5. Die Meldungen unterscheiden die beiden Fälle. Ist das Gerät offline, rät die App, die Internetverbindung zu prüfen.
+   Ist das Gerät online und der Server stumm, nennt sie den Server (`verbindungstext()` in `js/fehler.js`).
+6. Die App lädt nicht von selbst neu, damit ein angefangenes Formular nicht verloren geht. Der Hinweis oben sagt,
+   wie alt der gezeigte Stand ist, und bietet „Jetzt aktualisieren“ an. Bleibt der Server auch danach stumm,
+   sagt der Hinweis das.
+7. Gespeichert sind nur Bereiche, die mit Verbindung schon einmal geöffnet wurden.
+8. Beim Abmelden löscht die App die gespeicherten Daten auf dem Gerät.
 
 ## App Sperre
 
@@ -311,6 +317,19 @@ Danach im Browser `http://localhost:8080` öffnen.
 2. Eine Funktion für die Kurzinfo schreiben, zum Beispiel in `js/daten/`.
 3. Einen Eintrag in `js/bereiche.js` hinzufügen. Kachel auf der Startseite und Seitenwechsel entstehen automatisch.
 
+## Prüfungen
+
+Im Ordner `tests/` liegen Prüfungen mit Playwright. Sie brauchen kein Konto, kein Passwort und keine
+Internetverbindung: Die Antworten von Supabase sind nachgebildet (`tests/hilfe.js`), und die Dateien der App
+liefert ein kleiner Server im selben Prozess.
+
+```bash
+node tests/pruefungen.js
+```
+
+Jede Prüfung meldet `OK` oder `FEHLER`, am Ende steht die Zahl der Fehler. Der Rückgabewert ist 0, wenn alles
+in Ordnung ist. Stürzt ein Abschnitt ab, zählt das als Fehler und die übrigen Abschnitte laufen weiter.
+
 ## Aufbau
 
 | Pfad | Inhalt |
@@ -338,5 +357,6 @@ Danach im Browser `http://localhost:8080` öffnen.
 | `js/fassung.js` | Holt eine neue Fassung der App, sobald sie auf dem Server liegt |
 | `js/animation.js` | Setzt die Klassen für Bewegung (Seitenwechsel, Reiter, Scrollen) |
 | `js/sperre.js` | App Sperre mit Face ID, Touch ID oder Gerätecode |
+| `tests/` | Prüfungen mit Playwright, siehe `tests/README.md` |
 | `vendor/supabase.js` | Lokale Kopie von supabase-js 2.119.1 (MIT Lizenz) |
 | `fonts/` | Schrift Figtree (SIL Open Font License) |

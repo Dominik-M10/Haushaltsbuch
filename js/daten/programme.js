@@ -41,6 +41,13 @@ export function findeQuellProgramm(programme, quelleId) {
   return programme.find((p) => p.name.trim().toLowerCase() === name) ?? null;
 }
 
+/** Die Quelle, die dieses Programm selbst ist (zum Beispiel Payback), sonst null */
+export function quelleVonProgramm(programm) {
+  const name = programm?.name?.trim().toLowerCase();
+  if (!name) return null;
+  return QUELLEN.find((q) => q.name.toLowerCase() === name) ?? null;
+}
+
 /** Das Programm "Payback" in der Liste (Groß und Kleinschreibung egal) */
 export function findePayback(programme) {
   return findeQuellProgramm(programme, 'payback');

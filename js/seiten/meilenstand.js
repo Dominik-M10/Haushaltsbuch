@@ -3,7 +3,7 @@
 //   #/meilenstand/umrechner    Umrechner
 //   #/meilenstand/programme    Tabelle aller Programme, Programm anlegen
 //   #/meilenstand/p/<id>       ein Programm: Stand, Ziele, Verlauf mit Diagramm, Zuordnung
-import { h, seitenKopf, fortschrittsbalken } from '../ui.js';
+import { h, symbol, seitenKopf, fortschrittsbalken } from '../ui.js';
 import { datum, zahl, prozent } from '../format.js';
 import { feld, Eingabefehler, leseGanzzahl } from '../eingabe.js';
 import { fehlertext } from '../fehler.js';
@@ -16,7 +16,7 @@ import {
 import { gleicherStand } from '../zwischenspeicher.js';
 import { exportKarte } from '../export.js';
 import {
-  QUELLEN, TYPEN, einheit, erreichbareProgramme, umrechnen, zuordnungText, verhaeltnisText, verlauf,
+  QUELLEN, TYPEN, einheit, erreichbareProgramme, umrechnen, zuordnungText, quelleVonProgramm, verhaeltnisText, verlauf,
   findeQuellProgramm, aktuellerStand, alleUmrechnungen,
 } from '../daten/programme.js';
 
@@ -246,6 +246,7 @@ function staendeKarte(daten, aendern) {
           : 'Noch kein Stand erfasst'),
       ),
       h('span', { class: 'zeile-wert' }, letzter ? `${zahl(letzter.stand)} ${einheit(p.typ)}` : ''),
+      h('span', { class: 'zeile-pfeil' }, symbol('weiter')),
       ziele.map((ziel) => zielZeile(p, letzter?.stand ?? 0, ziel)),
     ),
   );
@@ -381,8 +382,15 @@ function umrechnerKarte(daten) {
     const quelle = QUELLEN.find((q) => q.id === quelleId);
     const zeilen = alleUmrechnungen(daten.programme, quelleId, punkte);
     if (!zeilen.length) return alle.replaceChildren();
+    // Innerhalb einer Kategorie das höchste Ergebnis oben: so sieht man sofort, wo aus den Punkten
+    // am meisten wird. Über die Kategorien hinweg wird nicht sortiert, Meilen und Punkte lassen sich
+    // nicht vergleichen. Wege ohne berechenbares Ergebnis stehen am Ende, danach zählt der Name.
+    const nachErgebnis = (a, b) => {
+      if (Boolean(a.fehler) !== Boolean(b.fehler)) return a.fehler ? 1 : -1;
+      return (b.ergebnis ?? 0) - (a.ergebnis ?? 0) || a.programm.name.localeCompare(b.programm.name, 'de');
+    };
     const gruppen = TYPEN
-      .map((typ) => ({ typ, zeilen: zeilen.filter((z) => z.programm.typ === typ) }))
+      .map((typ) => ({ typ, zeilen: zeilen.filter((z) => z.programm.typ === typ).sort(nachErgebnis) }))
       .filter((g) => g.zeilen.length);
     alle.replaceChildren(
       // "mit 1.000 Payback Punkten" (Dativ), RevPoints bleibt gleich
@@ -406,7 +414,7 @@ function umrechnerKarte(daten) {
           )),
         ),
       ),
-      h('p', { class: 'feld-hinweis' }, 'Alle Ergebnisse auf ganze Zahlen abgerundet.'),
+      h('p', { class: 'feld-hinweis' }, 'Je Kategorie steht das höchste Ergebnis oben. Alle Ergebnisse auf ganze Zahlen abgerundet.'),
     );
   }
 
@@ -785,18 +793,26 @@ function zuordnungKarte(p, programme, aendern) {
     const knopf = h('button', { class: 'knopf', type: 'button' }, 'Bearbeiten');
     knopf.addEventListener('click', () => { bearbeiten = true; zeichnen(); });
 
+    // Ist das Programm selbst eine Quelle des Umrechners und hat es von keiner Quelle einen Weg
+    // hierher, dann sind drei Zeilen "nein" nur Rauschen. Ein Satz sagt mehr.
+    const zuordnungen = QUELLEN.map((q) => ({ quelle: q, ...zuordnungText(p, q.id, programme) }));
+    const eigeneQuelle = quelleVonProgramm(p);
+    const nirgendsher = zuordnungen.every((z) => z.text === 'nein');
+
     karte.replaceChildren(
       kopf,
       h('dl', { class: 'werte' },
         h('div', {}, h('dt', {}, 'Typ'), h('dd', {}, p.typ)),
-        QUELLEN.map((q) => {
-          const z = zuordnungText(p, q.id, programme);
-          return h('div', {},
-            h('dt', {}, q.name),
-            h('dd', {}, z.text, z.hinweis ? h('span', { class: 'zelle-hinweis' }, z.hinweis) : null),
-          );
-        }),
+        eigeneQuelle && nirgendsher ? null : zuordnungen.map((z) => h('div', {},
+          h('dt', {}, z.quelle.name),
+          h('dd', {}, z.text, z.hinweis ? h('span', { class: 'zelle-hinweis' }, z.hinweis) : null),
+        )),
       ),
+      eigeneQuelle && nirgendsher
+        ? h('p', { class: 'leise' },
+            `${p.name} ist im Umrechner selbst eine Quelle. Von hier aus gehen Punkte in andere Programme, `
+            + 'ein Weg hierher ist nicht hinterlegt.')
+        : null,
       knopf,
     );
   }
