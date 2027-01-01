@@ -131,6 +131,8 @@ nicht überblenden. Der weiße Text ist auf allen vier Himmeln auf Kontrast gepr
 
 1. Alle Beträge sind ein fester Monatsplan. Einkommen, Fixkosten und Sparen können monatlich oder jährlich sein,
    jährliche Beträge werden durch 12 geteilt (zum Beispiel Weihnachtsgeld oder eine Versicherung).
+   Am Kopf jeder Karte steht der Monatsbetrag und „pro Monat“. In den Zeilen steht deshalb nur bei einem
+   jährlichen Posten ein Zusatz („jährlich 240,00 €“); „monatlich“ wäre in fast jeder Zeile dasselbe Wort.
 2. Einkommen, Fixkosten und Sparen sind nach Betrag sortiert, die größte Position steht oben.
    Jährliche Beträge zählen dabei mit ihrem Betrag pro Monat. Bei gleichem Betrag steht der ältere Eintrag oben.
 3. Sparziele sind nach Fortschritt in Prozent sortiert, das am weitesten fortgeschrittene Ziel steht oben.
@@ -145,6 +147,10 @@ nicht überblenden. Der weiße Text ist auf allen vier Himmeln auf Kontrast gepr
    (Gesamt, mein Anteil, Anteil am Einkommen). In Monatsübersicht und Verteilung zählt die Summe meiner Anteile.
    Die frühere einzelne Miete wurde am 19.11.2026 als Position „Miete“ übernommen.
 5. Der Export hat dieselbe Reihenfolge wie die Anzeige.
+6. Am Desktop stehen die vier Listen (Einkommen, Fixkosten, Sparen, Miete) in einem Block mit zwei
+   Textspalten. Der Browser gleicht die Höhe beider Spalten aus, darum folgt unter einer kurzen Liste
+   gleich die nächste, statt dass neben einer langen Fixkostenliste viel leer bleibt. Am Handy steht
+   alles untereinander in der gewohnten Reihenfolge.
 
 ## Regeln im Meilenstand
 
@@ -154,17 +160,27 @@ nicht überblenden. Der weiße Text ist auf allen vier Himmeln auf Kontrast gepr
    des Programms „Payback“ und danach mit dem Payback Verhältnis des Programms.
    Das Gesamtverhältnis in der Tabelle ergibt sich daraus (bei Miles & More 3:1).
 4. Aktueller Stand ist der Eintrag mit dem jüngsten Datum. Die Kachel auf der Startseite zeigt groß
-   die Summe der aktuellen Stände aller Programme, Meilen und Punkte zusammengezählt (also auch Hotels,
-   Amex, Revolut und Payback). Darunter steht klein der zuletzt angelegte oder geänderte Eintrag.
+   die Summe der aktuellen Stände, Meilen und Punkte getrennt: Airlines zählen in Meilen, Hotels und
+   Bonusprogramme in Punkten. Eine gemeinsame Summe wäre eine Zahl ohne Bedeutung, weil 1.000 Meilen
+   und 1.000 Punkte nicht dasselbe wert sind. Darunter steht klein der zuletzt angelegte oder geänderte
+   Eintrag.
 5. Der Umrechner trägt bei den Punkten den aktuellen Stand der gewählten Quelle ein. Dazu sucht er das Programm
    mit demselben Namen wie die Quelle: „Amex Membership Rewards“, „Revolut RevPoints“ oder „Payback“.
    Wer ein solches Programm umbenennt, bekommt keine Vorbelegung mehr. Eine eigene Eingabe bleibt beim Wechsel
    der Quelle stehen.
 6. Unter dem Ergebnis zeigt der Umrechner, was die Punkte bei allen erreichbaren Programmen ergeben.
+   Dort steht je Kategorie das höchste Ergebnis oben, damit sofort zu sehen ist, wo am meisten herauskommt.
+   Über die Kategorien hinweg wird nicht sortiert, Meilen und Punkte lassen sich nicht vergleichen.
+   Wege ohne berechenbares Ergebnis stehen am Ende, danach zählt der Name.
 7. Programmlisten sind überall gleich geordnet: zuerst Airlines, dann Hotels, dann Bonusprogramme,
    jede Kategorie mit Überschrift und Trennlinie, darin alphabetisch. Das gilt für den Reiter Stände,
-   die Übersicht im Umrechner, die Auswahllisten und den Reiter Programme.
-8. Im Reiter Stände lässt sich innerhalb der Kategorien auch nach Stand sortieren, der höchste Stand oben.
+   die Auswahllisten und den Reiter Programme. Die Übersicht im Umrechner ordnet stattdessen nach
+   Ergebnis, siehe Punkt 6.
+8. Die Tabelle im Reiter Programme zeigt je Quelle nur das Verhältnis, zum Beispiel 5:4. Das Wort
+   „direkt“ entfällt, weil es der Normalfall ist; „indirekt“ und „über Payback“ stehen weiter da.
+   Ein Feld ohne Weg bleibt leer, für Screenreader steht dort weiterhin „nein“. Sonst wäre die Tabelle
+   am Handy voller Wiederholungen und die Programmnamen brächen auf vier Zeilen um.
+9. Im Reiter Stände lässt sich innerhalb der Kategorien auch nach Stand sortieren, der höchste Stand oben.
    Programme, die nur ein Ziel und noch keinen Stand haben, stehen dann am Ende ihrer Kategorie.
    Die gewählte Sortierung merkt sich jedes Gerät für sich, ohne Wahl gilt alphabetisch.
 

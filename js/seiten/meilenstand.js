@@ -275,11 +275,13 @@ function staendeKarte(daten, aendern) {
   }
   gruppenZeichnen();
 
+  // "Stand erfassen" steht über der Liste. Die Liste wird mit jedem Programm länger, und der
+  // Knopf ist hier das, was man am häufigsten braucht. Unter der Liste müsste man erst scrollen.
   return h('section', { class: 'karte bereich breit' },
     kopf,
+    erfassen,
     sortierSchalter(gruppenZeichnen),
     gruppenHuelle,
-    erfassen,
   );
 }
 
@@ -521,6 +523,8 @@ function programmeAnsicht(daten) {
         h('h2', {}, TYP_MEHRZAHL[typ]),
         h('span', { class: 'bereich-summe leise' }, `${liste.length}`),
       ),
+      h('p', { class: 'feld-hinweis' },
+        'Eine Zahl wie 5:4 heißt direkter Transfer. Leer heißt: über diese Quelle nicht erreichbar.'),
       h('div', { class: 'tabelle-huelle' },
         h('table', { class: 'programmtabelle' },
           h('thead', {}, h('tr', {},
@@ -531,8 +535,16 @@ function programmeAnsicht(daten) {
             h('th', { scope: 'row' }, h('a', { href: `#/meilenstand/p/${p.id}` }, p.name)),
             QUELLEN.map((q) => {
               const z = zuordnungText(p, q.id, daten.programme);
-              return h('td', { class: z.text === 'nein' ? 'nein' : null },
-                h('span', {}, z.text),
+              // Ein leeres Feld ist ruhiger als eine Tabelle voller "nein" und laesst dem
+              // Programmnamen mehr Platz. Aus demselben Grund steht hier nur das Verhaeltnis:
+              // "direkt" ist der Normalfall, ausgeschrieben wird nur, was davon abweicht.
+              // Vorgelesen wird beides vollstaendig, dafuer sorgt der unsichtbare Text.
+              const keinWeg = z.text === 'nein';
+              const kurz = z.art === 'direkt' && z.verhaeltnis;
+              return h('td', { class: keinWeg ? 'nein' : null },
+                keinWeg || kurz ? h('span', { class: 'unsichtbar' }, z.text) : null,
+                kurz ? h('span', {}, z.verhaeltnis) : null,
+                keinWeg || kurz ? null : h('span', {}, z.text),
                 z.hinweis ? h('span', { class: 'zelle-hinweis' }, z.hinweis) : null,
               );
             }),

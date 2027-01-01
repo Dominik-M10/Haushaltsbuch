@@ -78,10 +78,37 @@ async function supabaseNachbilden(page, zustand = {}) {
       await route.fulfill({ status: 503, contentType: 'application/json', body: '{"message":"Project paused"}' });
       return;
     }
-    const pfad = new URL(route.request().url()).pathname.replace('/rest/v1/', '');
-    const tabelle = pfad.split('?')[0];
-    const zeilen = lage.tabellen[tabelle] ?? TABELLEN[tabelle] ?? [];
-    await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(zeilen) });
+    const url = new URL(route.request().url());
+    const tabelle = url.pathname.replace('/rest/v1/', '');
+    let zeilen = [...(lage.tabellen[tabelle] ?? TABELLEN[tabelle] ?? [])];
+
+    // Verknüpfte Abfrage wie select=stand,programme(typ): das Programm zur programm_id anhängen
+    const verknuepft = (url.searchParams.get('select') ?? '').match(/programme\(([^)]*)\)/);
+    if (verknuepft) {
+      const felder = verknuepft[1].split(',').map((f) => f.trim()).filter(Boolean);
+      const programme = lage.tabellen.programme ?? TABELLEN.programme;
+      zeilen = zeilen.map((zeile) => {
+        const p = programme.find((x) => x.id === zeile.programm_id);
+        return { ...zeile, programme: p ? Object.fromEntries(felder.map((f) => [f, p[f]])) : null };
+      });
+    }
+
+    // order=spalte.asc, mehrere möglich. Von hinten nach vorn sortieren ergibt die Reihenfolge,
+    // die PostgREST liefert, weil sort in JavaScript stabil ist.
+    const sortierungen = url.searchParams.getAll('order').flatMap((o) => o.split(','));
+    for (const eintrag of [...sortierungen].reverse()) {
+      const [spalte, richtung = 'asc'] = eintrag.split('.');
+      const vorzeichen = richtung.startsWith('desc') ? -1 : 1;
+      zeilen.sort((a, b) => String(a[spalte] ?? '').localeCompare(String(b[spalte] ?? '')) * vorzeichen);
+    }
+
+    const grenze = Number(url.searchParams.get('limit'));
+    if (grenze) zeilen = zeilen.slice(0, grenze);
+
+    // single() und maybeSingle() erwarten ein Objekt statt einer Liste
+    const einzeln = (route.request().headers().accept ?? '').includes('vnd.pgrst.object');
+    const koerper = einzeln ? (zeilen[0] ?? null) : zeilen;
+    await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(koerper) });
   });
 
   return lage;

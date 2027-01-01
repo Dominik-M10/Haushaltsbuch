@@ -145,7 +145,9 @@ export function haushaltsbuchSeite(container, kontext) {
 
     // Einkommen, Fixkosten und Sparen: je Eintrag Bezeichnung, Betrag und Intervall
     const betragsListe = (tabelle, titel, eintraege, summeCent, texte) => einfacheListe(tabelle, titel, eintraege, {
-      kopfWert: euroAusCent(summeCent),
+      // "pro Monat" steht am Kopf der Karte, damit es nicht in jeder Zeile wiederholt werden muss.
+      // Leise wie in der Monatsübersicht, das Gewicht liegt auf der Summe.
+      kopfWert: [euroAusCent(summeCent), h('span', { class: 'leise' }, ' pro Monat')],
       ...texte,
       felder: [
         { name: 'bezeichnung', label: 'Bezeichnung', typ: 'text', pflicht: true },
@@ -158,7 +160,9 @@ export function haushaltsbuchSeite(container, kontext) {
       ],
       zeile: (e) => ({
         titel: e.bezeichnung,
-        zusatz: e.intervall === 'jaehrlich' ? `jährlich ${euro(e.betrag)}` : 'monatlich',
+        // Monatlich ist der Normalfall und steht am Kopf der Karte. Nur ein jaehrlicher Posten
+        // braucht einen Zusatz, sonst stuende in fast jeder Zeile dasselbe Wort.
+        zusatz: e.intervall === 'jaehrlich' ? `jährlich ${euro(e.betrag)}` : null,
         wert: euroAusCent(monatsbetragCent(e)),
       }),
     });
@@ -255,10 +259,10 @@ export function haushaltsbuchSeite(container, kontext) {
     inhalt.replaceChildren(
       uebersichtKarte(u),
       verteilungKarte(u),
-      einkommen,
-      fixkosten,
-      sparen,
-      miete,
+      // Die vier Listen stehen in einem eigenen Block. Im Raster wären sie an Zeilen gebunden,
+      // und neben einer langen Fixkostenliste bliebe unter dem kurzen Einkommen viel leer.
+      // Der Block verteilt sie am Desktop auf zwei Spalten und gleicht die Höhe selbst aus.
+      h('div', { class: 'listen breit' }, einkommen, fixkosten, sparen, miete),
       sparziele,
       exportKarte({
         beschreibung: 'Alle Einträge des Haushaltsbuchs als Tabelle für Excel oder Numbers.',

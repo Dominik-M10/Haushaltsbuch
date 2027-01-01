@@ -3,6 +3,11 @@
 //   2. Listenzeilen zeigen sichtbar, dass sie weiterführen
 //   3. Ein Programm, das selbst eine Quelle ist, zeigt keine drei Zeilen "nein"
 //   4. Der Umrechner sortiert die Ziele je Kategorie nach Ergebnis
+//   5. "monatlich" steht am Kopf der Karte statt in jeder Zeile
+//   6. Am Desktop bleibt neben einer langen Liste keine große Lücke
+//   7. "Stand erfassen" steht über der Ständeliste
+//   8. Die Startseite addiert Meilen und Punkte nicht zu einer Zahl
+//   9. Die Programmtabelle zeigt leere Felder statt "nein"
 //
 // Start:  node tests/pruefungen.js
 // Es braucht kein Konto und keine Internetverbindung, die Antworten von Supabase sind nachgebildet.
@@ -218,6 +223,190 @@ async function tabellenGruppen(page, auswahl) {
 
     const hinweis = await page.textContent('.umrechner-alle .feld-hinweis');
     ok(/höchste Ergebnis oben/.test(hinweis), 'Die Tabelle sagt, wonach sie sortiert ist');
+
+    await page.close();
+    await kontext.close();
+  });
+
+  // =================================================================
+  // 5. Fixkosten: "monatlich" nicht in jeder Zeile
+  // =================================================================
+  await abschnitt('Fixkosten ohne "monatlich"', async () => {
+    const kontext = await browser.newContext({ serviceWorkers: 'block' });
+    const page = await kontext.newPage();
+    await supabaseNachbilden(page);
+    await page.goto(server.adresse);
+    await anmelden(page);
+    await page.goto(`${server.adresse}#/haushaltsbuch`);
+    await page.waitForSelector('h1:text-is("Haushaltsbuch")');
+    await page.waitForSelector('.karte:has(h2:text-is("Fixkosten")) .zeile');
+
+    const karte = '.karte:has(h2:text-is("Fixkosten"))';
+    const kopf = await page.textContent(`${karte} .bereich-summe`);
+    ok(/pro Monat/.test(kopf), `Der Kartenkopf sagt den Zeitraum: "${kopf.trim()}"`);
+
+    const text = await page.textContent(karte);
+    ok(!/monatlich/.test(text), 'Das Wort "monatlich" steht in keiner Zeile mehr');
+
+    const strom = await page.$eval(`${karte} .zeile:has-text("Strom")`,
+      (e) => e.textContent.replace(/\s+/g, ' ').trim());
+    ok(!/monatlich/.test(strom), `Monatlicher Posten ohne Zusatz: "${strom}"`);
+
+    const versicherung = await page.$eval(`${karte} .zeile:has-text("Versicherung")`,
+      (e) => e.textContent.replace(/\s+/g, ' ').trim());
+    ok(/jährlich 240,00/.test(versicherung), `Jährlicher Posten nennt den Jahresbetrag: "${versicherung}"`);
+
+    await page.close();
+    await kontext.close();
+  });
+
+  // =================================================================
+  // 6. Desktop: keine große Lücke neben der langen Liste
+  // =================================================================
+  await abschnitt('Desktop-Layout', async () => {
+    const kontext = await browser.newContext({ viewport: { width: 1280, height: 1000 }, serviceWorkers: 'block' });
+    const page = await kontext.newPage();
+    await supabaseNachbilden(page);
+    await page.goto(server.adresse);
+    await anmelden(page);
+    await page.goto(`${server.adresse}#/haushaltsbuch`);
+    await page.waitForSelector('h1:text-is("Haushaltsbuch")');
+    await page.waitForSelector('.listen .zeile');
+
+    const masse = async (titel) => page.$eval(`.karte:has(h2:text-is("${titel}"))`, (e) => {
+      const r = e.getBoundingClientRect();
+      return { links: Math.round(r.left), oben: Math.round(r.top), unten: Math.round(r.bottom) };
+    });
+    const einkommen = await masse('Einkommen');
+    const fixkosten = await masse('Fixkosten');
+
+    ok(einkommen.links === fixkosten.links,
+      `Einkommen und Fixkosten stehen in derselben Spalte (x = ${einkommen.links} und ${fixkosten.links})`);
+
+    const luecke = fixkosten.oben - einkommen.unten;
+    ok(luecke >= 0 && luecke < 40,
+      `Unter dem kurzen Einkommen folgt gleich die nächste Liste (Abstand ${luecke} px)`);
+
+    const sparen = await masse('Sparen');
+    ok(sparen.links > einkommen.links, `Sparen steht daneben (x = ${sparen.links})`);
+
+    await page.close();
+    await kontext.close();
+  });
+
+  // =================================================================
+  // 7. "Stand erfassen" über der Liste
+  // =================================================================
+  await abschnitt('Stand erfassen steht oben', async () => {
+    const kontext = await browser.newContext({ serviceWorkers: 'block' });
+    const page = await kontext.newPage();
+    await supabaseNachbilden(page);
+    await page.goto(server.adresse);
+    await anmelden(page);
+    await page.goto(`${server.adresse}#/meilenstand`);
+    await page.waitForSelector('h2:text-is("Meine Stände")');
+    await page.waitForSelector('.staende-gruppen .zeile');
+
+    const knopfOben = await page.$eval('button:text-is("+ Stand erfassen")',
+      (e) => Math.round(e.getBoundingClientRect().top));
+    const ersteZeile = await page.$eval('.staende-gruppen .zeile',
+      (e) => Math.round(e.getBoundingClientRect().top));
+    ok(knopfOben < ersteZeile,
+      `Der Knopf steht über der ersten Zeile (${knopfOben} px gegen ${ersteZeile} px)`);
+
+    await page.close();
+    await kontext.close();
+  });
+
+  // =================================================================
+  // 8. Startseite: Meilen und Punkte getrennt
+  // =================================================================
+  await abschnitt('Startseite trennt Meilen und Punkte', async () => {
+    const kontext = await browser.newContext({ serviceWorkers: 'block' });
+    const page = await kontext.newPage();
+    await supabaseNachbilden(page);
+    await page.goto(server.adresse);
+    await anmelden(page);
+    await page.waitForSelector('.kachel:has-text("Meilenstand") .kachel-wert');
+
+    const kachel = await page.$eval('.kachel:has-text("Meilenstand")',
+      (e) => e.textContent.replace(/\s+/g, ' ').trim());
+    ok(/25\.000 Meilen/.test(kachel), `Die Meilen stehen für sich: "${kachel}"`);
+    ok(/43\.000 Punkte/.test(kachel), 'Die Punkte stehen für sich');
+    ok(!/68\.000/.test(kachel), 'Meilen und Punkte sind nicht zu einer Zahl addiert');
+
+    await page.close();
+    await kontext.close();
+  });
+
+  // =================================================================
+  // 9. Programmtabelle: leere Felder statt "nein"
+  // =================================================================
+  await abschnitt('Programmtabelle ohne "nein"', async () => {
+    const kontext = await browser.newContext({ serviceWorkers: 'block' });
+    const page = await kontext.newPage();
+    await supabaseNachbilden(page);
+    await page.goto(server.adresse);
+    await anmelden(page);
+    await page.goto(`${server.adresse}#/meilenstand/programme`);
+    await page.waitForSelector('.programmtabelle tbody tr');
+
+    // "nein" darf nur noch im weggeblendeten Text stehen. innerText liest den mit, deshalb
+    // zählt hier die Geometrie: ein weggeblendeter Span ist 1 px breit, ein sichtbarer mehr.
+    const neinTexte = await page.$$eval('.programmtabelle td span', (spannen) => spannen
+      .filter((s) => s.textContent.trim() === 'nein')
+      .map((s) => Math.round(s.getBoundingClientRect().width)));
+    ok(neinTexte.length > 0, `Für Screenreader steht "nein" weiterhin da (${neinTexte.length} Zellen)`);
+    const zuSehen = neinTexte.filter((breite) => breite > 1).length;
+    ok(zuSehen === 0, `Kein "nein" ist zu sehen (${zuSehen} von ${neinTexte.length} sichtbar)`);
+
+    // "direkt" ist der Normalfall und entfällt, "indirekt" muss bleiben
+    const zeilenText = async (name, spalte) => page.$eval(
+      `.programmtabelle tbody tr:has(a:text-is("${name}")) td:nth-child(${spalte})`,
+      (e) => [...e.querySelectorAll('span')]
+        .filter((s) => Math.round(s.getBoundingClientRect().width) > 1)
+        .map((s) => s.textContent.trim()).join(' '));
+
+    const amex = await zeilenText('Air France/KLM Flying Blue', 2);
+    ok(amex === '5:4', `Direkter Weg zeigt nur das Verhältnis: "${amex}"`);
+
+    const loganair = await zeilenText('Loganair Loyalty', 3);
+    ok(/^indirekt 1:1/.test(loganair), `Indirekter Weg bleibt ausgeschrieben: "${loganair}"`);
+
+    const hinweis = await page.textContent('.karte.bereich:has(.programmtabelle) .feld-hinweis');
+    ok(/direkter Transfer/.test(hinweis), 'Ein Hinweis erklärt, was eine bloße Zahl bedeutet');
+
+    await page.close();
+    await kontext.close();
+  });
+
+  // =================================================================
+  // 10. Programmtabelle am Handy: keine vierzeiligen Namen
+  // =================================================================
+  await abschnitt('Programmtabelle am Handy', async () => {
+    const { devices } = require('playwright');
+    const kontext = await browser.newContext({ ...devices['iPhone 13'], serviceWorkers: 'block' });
+    const page = await kontext.newPage();
+    await supabaseNachbilden(page);
+    await page.goto(server.adresse);
+    await anmelden(page);
+    await page.goto(`${server.adresse}#/meilenstand/programme`);
+    await page.waitForSelector('.programmtabelle tbody tr');
+
+    // Eine Zeile Text ist gut 20 px hoch. Der längste Name darf höchstens zwei Zeilen brauchen.
+    const hoechste = await page.$$eval('.programmtabelle tbody th', (zellen) => {
+      const werte = zellen.map((z) => ({
+        name: z.innerText.replace(/\s+/g, ' ').trim(),
+        zeilen: Math.round(z.querySelector('a').getBoundingClientRect().height / 20),
+      }));
+      return werte.sort((a, b) => b.zeilen - a.zeilen)[0];
+    });
+    ok(hoechste.zeilen <= 2, `Längster Name auf höchstens zwei Zeilen: "${hoechste.name}" auf ${hoechste.zeilen}`);
+
+    // Das Verhältnis gehört zusammen und darf nicht umbrechen
+    const wertZeilen = await page.$$eval('.programmtabelle td > span:not(.zelle-hinweis):not(.unsichtbar)',
+      (spannen) => spannen.map((s) => Math.round(s.getBoundingClientRect().height / 20)));
+    ok(wertZeilen.every((z) => z <= 1), `Kein Verhältnis bricht um (höchste Zeilenzahl ${Math.max(...wertZeilen)})`);
 
     await page.close();
     await kontext.close();

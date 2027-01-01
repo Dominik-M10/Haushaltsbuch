@@ -145,12 +145,17 @@ export function alleUmrechnungen(programme, quelleId, punkte) {
     .map((programm) => ({ programm, weg: transferweg(programm, quelleId, programme), ...umrechnen(programm, quelleId, punkte, programme) }));
 }
 
-/** Kurztext für die Programmtabelle, zum Beispiel "direkt 5:4" oder "nein" */
+/**
+ * Kurztext für die Programmtabelle und die Programmseite, zum Beispiel "direkt 5:4" oder "nein".
+ * art und verhaeltnis kommen zusätzlich einzeln zurück: die Tabelle am Handy hat zu wenig Platz
+ * für das Wort "direkt" in jeder Zelle und zeigt dort nur das Verhältnis.
+ */
 export function zuordnungText(programm, quelleId, programme) {
   const weg = transferweg(programm, quelleId, programme);
   if (!weg) return { text: 'nein' };
-  if (weg.fehler) return { text: weg.art, hinweis: weg.hinweis, fehler: true };
-  return { text: `${weg.art} ${verhaeltnisText(weg.quelle, weg.ziel)}`, hinweis: weg.hinweis };
+  if (weg.fehler) return { text: weg.art, art: weg.art, hinweis: weg.hinweis, fehler: true };
+  const verhaeltnis = verhaeltnisText(weg.quelle, weg.ziel);
+  return { text: `${weg.art} ${verhaeltnis}`, art: weg.art, verhaeltnis, hinweis: weg.hinweis };
 }
 
 /** Aktueller Stand eines Programms: der Eintrag mit dem jüngsten Datum, oder null */

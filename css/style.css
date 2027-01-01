@@ -719,7 +719,14 @@ body.gesperrt > :not(.sperre) { display: none !important; }
 @media (min-width: 800px) {
   .raster { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .raster > .breit { grid-column: 1 / -1; }
+  /* Zwei Textspalten statt Rasterzellen: der Browser gleicht die Höhe beider Spalten aus,
+     darum steht unter einer kurzen Liste die nächste und nicht eine große Lücke. */
+  .listen { columns: 2; column-gap: 16px; }
 }
+
+/* Eine Karte darf nie zwischen zwei Spalten zerrissen werden */
+.listen > .karte { break-inside: avoid; margin-bottom: 16px; }
+.listen > .karte:last-child { margin-bottom: 0; }
 
 .bereich {
   display: grid;
@@ -1195,11 +1202,16 @@ textarea.eingabe { resize: vertical; }
 .programmtabelle td { font-variant-numeric: tabular-nums; }
 .programmtabelle td.nein { color: var(--text-leise); }
 
+/* Das Verhältnis gehört zusammen und darf nicht umbrechen ("indirekt 1:1" nicht auf zwei Zeilen).
+   Der Hinweis darunter darf umbrechen, er ist der einzige lange Text in diesen Spalten. */
+.programmtabelle td > span:not(.zelle-hinweis) { white-space: nowrap; }
+
 @media (max-width: 599px) {
   .programmtabelle { font-size: 0.875rem; }
   .programmtabelle th,
   .programmtabelle td { padding: 10px 5px; }
-  .programmtabelle tbody th { width: 34%; }
+  /* Keine feste Breite für die Namensspalte: die Spalten daneben sind mal leer, mal kurz, mal
+     länger. Der Browser verteilt den Platz nach Inhalt besser als ein fester Prozentwert. */
 }
 
 /* Umrechner: alle Ziele auf einen Blick */

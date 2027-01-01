@@ -24,6 +24,12 @@ Es braucht kein Benutzerkonto, kein Passwort und keine Internetverbindung:
 | Pfeil an den Zeilen | Jede Zeile, die weiterführt, zeigt das auch sichtbar |
 | Programmseite einer Quelle | Ein Programm, das selbst eine Quelle ist, zeigt statt dreimal „nein“ einen Satz. Payback ist von Amex erreichbar und behält seine Tabelle |
 | Umrechner | Je Kategorie steht das höchste Ergebnis oben, die Zahlen stimmen |
+| Fixkosten ohne „monatlich“ | Der Zeitraum steht am Kartenkopf, nur der jährliche Posten trägt einen Zusatz |
+| Desktop-Layout | Neben einer kurzen Liste folgt gleich die nächste, statt einer großen Lücke |
+| Stand erfassen steht oben | Der Knopf steht über der Ständeliste, nicht erst darunter |
+| Startseite trennt Meilen und Punkte | Die Kachel addiert beide nicht zu einer Zahl |
+| Programmtabelle ohne „nein“ | Felder ohne Weg sind leer, „nein“ bleibt für Screenreader; „direkt“ entfällt, „indirekt“ bleibt |
+| Programmtabelle am Handy | Kein Name braucht mehr als zwei Zeilen, kein Verhältnis bricht um |
 
 ## Ausgabe
 
